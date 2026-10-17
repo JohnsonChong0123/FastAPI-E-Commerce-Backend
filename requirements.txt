@@ -196,3 +196,5 @@ watchfiles==1.1.1
     # via uvicorn
 websockets==16.0
     # via uvicorn
+stripe==15.6.1
+    # via fastapi-e-commerce-backend (pyproject.toml)
