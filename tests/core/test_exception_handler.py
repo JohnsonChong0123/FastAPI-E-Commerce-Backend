@@ -16,6 +16,15 @@ from exceptions.auth_exceptions import (
 )
 from exceptions.cart_exceptions import CartItemNotFoundError, CartNotFoundError
 from exceptions.product_exceptions import EbayAuthError, ExternalAPIError, ProductNotFoundError
+from exceptions.payment_exceptions import (
+    CustomerOwnershipError,
+    PaymentIntentCreationError,
+    PaymentMethodRetrievalError,
+    PaymentMethodsRetrievalError,
+    SetupIntentCreationError,
+    SetupIntentNotFoundError,
+    StripeNotConfiguredError,
+)
 from exceptions.wishlist_exceptions import WishlistNotFoundError
 
 @pytest.fixture
@@ -40,7 +49,14 @@ def mock_app():
     (CartItemNotFoundError, 404, "Cart item not found"),
     (WishlistNotFoundError, 404, "Wishlist not found"),
     (UserNotFoundError, 404, "User not found"),
-    (RefreshTokenError, 401, "Invalid or expired token")
+    (RefreshTokenError, 401, "Invalid or expired token"),
+    (StripeNotConfiguredError, 503, "Stripe is not configured"),
+    (PaymentIntentCreationError, 502, "Unable to create Stripe payment"),
+    (SetupIntentCreationError, 502, "Unable to create Stripe setup intent"),
+    (CustomerOwnershipError, 403, "Customer does not belong to user"),
+    (SetupIntentNotFoundError, 404, "Stripe setup intent not found"),
+    (PaymentMethodRetrievalError, 502, "Unable to retrieve Stripe payment method"),
+    (PaymentMethodsRetrievalError, 502, "Unable to retrieve Stripe payment methods"),
     
 ])
 def test_exception_handlers_format(mock_app, exception_class, expected_status, expected_detail):

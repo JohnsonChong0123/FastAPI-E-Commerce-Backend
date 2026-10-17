@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     EBAY_CLIENT_ID: str
     EBAY_CLIENT_SECRET: str
 
+    # stripe
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+    STRIPE_CURRENCY: str = "usd"
+    STRIPE_PAYMENT_RETURN_URL: str = ""
+
+
     model_config = ConfigDict(
         env_file=".env",
         env_file_encoding="utf-8"

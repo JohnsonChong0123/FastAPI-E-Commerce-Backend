@@ -35,7 +35,7 @@ This project demonstrates **modern backend engineering practices** used in real-
 | eBay Product Integration  | ✅ Completed |
 | Wishlist Management       | ✅ Completed |
 | Shopping Cart             | ✅ Completed |
-| Order Management          | 📋 Planned  |
+| Save Payment Method       | ✅ Completed |
 
 ---
 
@@ -172,6 +172,24 @@ API will be available at:
 ```
 http://localhost:8000
 ```
+
+### Save a card without charging
+
+Authenticated clients can save a card for future payments through Stripe
+SetupIntents:
+
+1. `POST /payments/create-setup-intent` with `{}` to create a Stripe Customer
+   and SetupIntent. The response contains `client_secret` and `customer_id`.
+2. Flutter uses `client_secret` with `flutter_stripe`'s
+   `confirmSetupIntent` to collect and confirm the card. This flow does not
+   create a charge.
+3. `GET /payments/setup-intent/{setup_intent_id}` verifies the final SetupIntent
+   status for the authenticated user.
+
+An existing `customer_id` can be sent in step 1 only when that Customer was
+created by this backend for the same user. The backend uses `usage=off_session`
+and automatic payment methods so the saved method can be used for future
+automatic payments and any required authentication can be handled by Stripe.
 
 Interactive API docs:
 

@@ -147,6 +147,26 @@ jobs:
               "name": "IOS_GOOGLE_ID",
               "value": "${{ secrets.IOS_GOOGLE_ID }}",
               "slotSetting": false
+            },
+            {
+              "name": "STRIPE_SECRET_KEY",
+              "value": "${{ secrets.STRIPE_SECRET_KEY }}",
+              "slotSetting": false
+            },
+            {
+              "name": "STRIPE_WEBHOOK_SECRET",
+              "value": "${{ secrets.STRIPE_WEBHOOK_SECRET }}",
+              "slotSetting": false
+            },
+            {
+              "name": "STRIPE_CURRENCY",
+              "value": "usd",
+              "slotSetting": false
+            },
+            {
+              "name": "STRIPE_PAYMENT_RETURN_URL",
+              "value": "myapp://stripe-redirect",
+              "slotSetting": false
             }
           ]
     
