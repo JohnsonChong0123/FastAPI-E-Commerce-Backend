@@ -56,7 +56,7 @@ class TestCreateOrderRoute:
         with patch(CREATE_PATCH_PATH, new_callable=AsyncMock) as mock_create:
             mock_create.return_value = VALID_CREATE_RESPONSE
             response = client.post(
-                "/order/add",
+                "/orders/add",
                 headers=auth_header(registered_user.id),
             )
             assert response.status_code == 200
@@ -67,7 +67,7 @@ class TestCreateOrderRoute:
         with patch(CREATE_PATCH_PATH, new_callable=AsyncMock) as mock_create:
             mock_create.return_value = VALID_CREATE_RESPONSE
             response = client.post(
-                "/order/add",
+                "/orders/add",
                 headers=auth_header(registered_user.id),
             )
             assert response.json() == VALID_CREATE_RESPONSE
@@ -79,7 +79,7 @@ class TestCreateOrderRoute:
         """Route passes the resolved DB session and current user to the service."""
         with patch(CREATE_PATCH_PATH, new_callable=AsyncMock) as mock_create:
             mock_create.return_value = VALID_CREATE_RESPONSE
-            client.post("/order/add", headers=auth_header(registered_user.id))
+            client.post("/orders/add", headers=auth_header(registered_user.id))
             assert mock_create.called
             call_args = mock_create.call_args[0]
             assert call_args[1].id == registered_user.id
@@ -97,7 +97,7 @@ class TestCreateOrderRoute:
         try:
             with patch(CREATE_PATCH_PATH, new_callable=AsyncMock) as mock_create:
                 mock_create.return_value = VALID_CREATE_RESPONSE
-                client.post("/order/add", headers=auth_header(registered_user.id))
+                client.post("/orders/add", headers=auth_header(registered_user.id))
                 mock_db.commit.assert_called_once()
         finally:
             app.dependency_overrides.clear()
@@ -116,14 +116,14 @@ class TestCreateOrderRoute:
             with patch(CREATE_PATCH_PATH, new_callable=AsyncMock) as mock_create:
                 mock_create.side_effect = Exception("boom")
                 with pytest.raises(Exception, match="boom"):
-                    client.post("/order/add", headers=auth_header(registered_user.id))
+                    client.post("/orders/add", headers=auth_header(registered_user.id))
                 mock_db.rollback.assert_called_once()
         finally:
             app.dependency_overrides.clear()
 
     def test_create_order_without_token_returns_401(self, client):
         """Order creation requires authentication."""
-        response = client.post("/order/add")
+        response = client.post("/orders/add")
         assert response.status_code == 401
 
 
@@ -149,7 +149,7 @@ class TestGetOrdersRoute:
     async def test_get_orders_returns_200(self, client, registered_user, order_with_items):
         """Authenticated GET request returns 200."""
         response = client.get(
-            "/order",
+            "/orders",
             headers=auth_header(registered_user.id),
         )
         assert response.status_code == 200
@@ -158,7 +158,7 @@ class TestGetOrdersRoute:
     async def test_get_orders_returns_list(self, client, registered_user, order_with_items):
         """Response body is a list of orders."""
         response = client.get(
-            "/order",
+            "/orders",
             headers=auth_header(registered_user.id),
         )
         assert isinstance(response.json(), list)
@@ -169,7 +169,7 @@ class TestGetOrdersRoute:
     ):
         """Nested order items are serialized in the response."""
         response = client.get(
-            "/order",
+            "/orders",
             headers=auth_header(registered_user.id),
         )
         body = response.json()
@@ -184,11 +184,11 @@ class TestGetOrdersRoute:
         """Route resolves the current user and forwards it to the service."""
         with patch(GET_PATCH_PATH) as mock_get:
             mock_get.return_value = []
-            client.get("/order", headers=auth_header(registered_user.id))
+            client.get("/orders", headers=auth_header(registered_user.id))
             assert mock_get.called
             assert mock_get.call_args[0][1].id == registered_user.id
 
     def test_get_orders_without_token_returns_401(self, client):
         """Order list requires authentication."""
-        response = client.get("/order")
+        response = client.get("/orders")
         assert response.status_code == 401
